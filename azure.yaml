@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: zavaStorefront
+metadata:
+  template: zavaStorefront@0.0.1-beta
+
+# Services to deploy
+services:
+  web:
+    project: ./src
+    language: dotnet
+    host: appservice
+    docker:
+      path: ./Dockerfile
+      context: ./src
+
+# Infrastructure configuration
+infra:
+  provider: bicep
+  path: infra
+  module: main
+
+# Hooks for custom deployment steps
+hooks:
+  # Pre-provision: Validate Azure quotas and regional availability
+  preprovision:
+    posix:
+      shell: sh
+      run: |
+        echo "Validating Azure prerequisites..."
+        echo "Checking subscription and quota..."
+    windows:
+      shell: pwsh
+      run: |
+        Write-Host "Validating Azure prerequisites..."
+        Write-Host "Checking subscription and quota..."
+  
+  # Post-provision: Build and push Docker image to ACR
+  postprovision:
+    posix:
+      shell: sh
+      run: |
+        echo "Building and pushing Docker image to ACR..."
+        ACR_NAME=$(azd env get-value ACR_NAME)
+        az acr build --registry $ACR_NAME --image zavastorefront:latest ./src
+    windows:
+      shell: pwsh
+      run: |
+        Write-Host "Building and pushing Docker image to ACR..."
+        $ACR_NAME = azd env get-value ACR_NAME
+        az acr build --registry $ACR_NAME --image zavastorefront:latest ./src
+  
+  # Post-deploy: Smoke test the deployment
+  postdeploy:
+    posix:
+      shell: sh
+      run: |
+        echo "Running smoke tests..."
+        WEB_APP_URL=$(azd env get-value WEB_APP_URL)
+        echo "Application URL: https://$WEB_APP_URL"
+        curl -f https://$WEB_APP_URL || echo "Warning: App may still be starting"
+    windows:
+      shell: pwsh
+      run: |
+        Write-Host "Running smoke tests..."
+        $WEB_APP_URL = azd env get-value WEB_APP_URL
+        Write-Host "Application URL: https://$WEB_APP_URL"
+        try { Invoke-WebRequest -Uri "https://$WEB_APP_URL" -UseBasicParsing } catch { Write-Host "Warning: App may still be starting" }

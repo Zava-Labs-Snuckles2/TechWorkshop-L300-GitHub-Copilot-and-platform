@@ -1,0 +1,64 @@
+# Docker ignore file for ZavaStorefront
+# Excludes unnecessary files from Docker build context
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+README*
+LICENSE
+CONTRIBUTING*
+
+# Azure
+.azure/
+azure.yaml
+infra/
+
+# CI/CD
+.github/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build artifacts
+bin/
+obj/
+out/
+publish/
+[Dd]ebug/
+[Rr]elease/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# User-specific files
+*.user
+*.suo
+*.cache
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+
+# Development only
+appsettings.Development.json
+launchSettings.json
